@@ -7,6 +7,10 @@ export const Route = createFileRoute("/")({
 });
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const TOTAL_WEEKS = 17;
+const SEMESTER_START = new Date(2026, 7, 31); // Monday of week 1
+const weekOf = (d: Date) => Math.min(TOTAL_WEEKS, Math.max(1, Math.floor((d.getTime() - SEMESTER_START.getTime()) / (7 * 86400000)) + 1));
+const weekStart = (w: number) => new Date(SEMESTER_START.getTime() + (w - 1) * 7 * 86400000);
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 7);
 type Plan = Record<string, string>;
 type Assignment = { id: string; title: string; due: string; done: boolean };
@@ -26,9 +30,16 @@ function Index() {
   const [due, setDue] = useState("");
   const [now, setNow] = useState<Date | null>(null);
   const [day, setDay] = useState(0);
+  const [week, setWeek] = useState(15);
+  const curWeek = now ? weekOf(now) : 15;
   const [tab, setTab] = useState<"week" | "tasks">("week");
 
-  useEffect(() => { const d = new Date(); setNow(d); setDay((d.getDay() + 6) % 7); const t = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(t); }, []);
+  useEffect(() => { const d = new Date(); setNow(d); setDay((d.getDay() + 6) % 7); setWeek(weekOf(d)); const t = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(t); }, []);
+
+  useEffect(() => {
+    const old = Object.keys(plan).filter((k) => k.split("-").length === 2);
+    if (old.length) { const n: Plan = {}; for (const [k, v] of Object.entries(plan)) n[k.split("-").length === 2 ? `15-${k}` : k] = v; setPlan(n); }
+  }, [plan, setPlan]);
 
   const today = now ? (now.getDay() + 6) % 7 : -1;
   const hour = now?.getHours() ?? -1;
@@ -36,7 +47,7 @@ function Index() {
   const alerts = useMemo(() => {
     if (!now) return [];
     const list: { text: string; tone: "now" | "soon" | "late" }[] = [];
-    const task = plan[`${today}-${hour}`];
+    const task = plan[`${curWeek}-${today}-${hour}`];
     if (task) list.push({ text: `Right now: ${task}`, tone: "now" });
     items.forEach((a) => {
       if (a.done) return;
@@ -54,7 +65,7 @@ function Index() {
 
   const sorted = useMemo(() => [...items].sort((a, b) => a.due.localeCompare(b.due)), [items]);
   const pending = items.filter((a) => !a.done).length;
-  const filled = HOURS.filter((h) => plan[`${day}-${h}`]).length;
+  const filled = HOURS.filter((h) => plan[`${week}-${day}-${h}`]).length;
 
   return (
     <div className="min-h-screen bg-background pb-24 text-foreground lg:pb-10">
@@ -68,6 +79,26 @@ function Index() {
         <h1 className="font-display mt-1 text-4xl font-bold tracking-tight sm:text-5xl">
           Study <span className="text-gradient">Week</span>
         </h1>
+        <div className="mt-4 rounded-2xl bg-card p-4 shadow-soft">
+          <div className="flex items-center justify-between gap-2">
+            <button aria-label="Previous week" disabled={week <= 1} onClick={() => setWeek(week - 1)} className="size-9 rounded-full bg-background font-bold transition active:scale-90 disabled:opacity-30">‹</button>
+            <div className="min-w-0 text-center">
+              <p className="font-display text-lg font-bold">Week {week} <span className="text-muted-foreground">/ {TOTAL_WEEKS}</span></p>
+              <p className="text-xs text-muted-foreground">
+                {weekStart(week).toLocaleDateString(undefined, { month: "short", day: "numeric" })} – {new Date(weekStart(week).getTime() + 6 * 86400000).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                {week === curWeek ? " · this week" : ""}
+              </p>
+            </div>
+            <button aria-label="Next week" disabled={week >= TOTAL_WEEKS} onClick={() => setWeek(week + 1)} className="size-9 rounded-full bg-background font-bold transition active:scale-90 disabled:opacity-30">›</button>
+          </div>
+          <div className="mt-3 flex gap-1">
+            {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((w) => (
+              <button key={w} aria-label={`Week ${w}`} onClick={() => setWeek(w)}
+                className={`h-2 flex-1 rounded-full transition-all duration-300 ${w === week ? "scale-y-150 bg-primary" : w < curWeek ? "bg-primary/40" : w === curWeek ? "bg-accent" : "bg-muted"}`} />
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{TOTAL_WEEKS - curWeek} weeks left after this one</p>
+        </div>
         <div className="mt-4 flex gap-3 text-sm">
           <span className="rounded-full bg-card px-3 py-1 shadow-soft"><b>{pending}</b> assignments left</span>
           <span className="rounded-full bg-card px-3 py-1 shadow-soft"><b>{filled}</b> hours planned</span>
@@ -81,15 +112,15 @@ function Index() {
               <button key={d} onClick={() => setDay(i)}
                 className={`relative shrink-0 rounded-2xl px-4 py-2.5 text-sm font-semibold transition-all duration-300 active:scale-95 ${day === i ? "bg-primary text-primary-foreground shadow-glow" : "bg-card text-muted-foreground hover:text-foreground shadow-soft"}`}>
                 {d.slice(0, 3)}
-                {i === today && <span className="absolute right-1.5 top-1.5 size-1.5 animate-pulse rounded-full bg-accent" />}
+                {i === today && week === curWeek && <span className="absolute right-1.5 top-1.5 size-1.5 animate-pulse rounded-full bg-accent" />}
               </button>
             ))}
           </div>
 
-          <div key={day} className="mt-3 space-y-2">
+          <div key={`${week}-${day}`} className="mt-3 space-y-2">
             {HOURS.map((h, idx) => {
-              const k = `${day}-${h}`;
-              const active = day === today && h === hour;
+              const k = `${week}-${day}-${h}`;
+              const active = week === curWeek && day === today && h === hour;
               const val = plan[k] ?? "";
               return (
                 <label key={k} style={{ animationDelay: `${idx * 25}ms` }}
