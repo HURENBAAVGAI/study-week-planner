@@ -30,10 +30,21 @@ jobs:
       - name: Build
         run: bun run build
 
+      - name: Resolve build output directory
+        id: outdir
+        run: |
+          if [ -d "dist/client" ]; then
+            echo "path=dist/client" >> "$GITHUB_OUTPUT"
+          elif [ -d ".output/public" ]; then
+            echo "path=.output/public" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=dist" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: ${{ steps.outdir.outputs.path }}
 
   deploy:
     environment:
