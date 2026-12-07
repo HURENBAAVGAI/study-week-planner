@@ -32,6 +32,8 @@ function Index() {
   const [day, setDay] = useState(0);
   const [week, setWeek] = useState(15);
   const curWeek = now ? weekOf(now) : 15;
+  const [dark, setDark] = useStored<boolean>("study-dark", false);
+  useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
   const [tab, setTab] = useState<"week" | "tasks">("week");
 
   useEffect(() => { const d = new Date(); setNow(d); setDay((d.getDay() + 6) % 7); setWeek(weekOf(d)); const t = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(t); }, []);
@@ -76,6 +78,9 @@ function Index() {
 
       <header className="mx-auto max-w-6xl px-5 pt-8 animate-in fade-in slide-in-from-top-4 duration-700">
         <p className="text-sm font-medium text-muted-foreground">{now ? now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) : "\u00a0"}</p>
+        <button onClick={() => setDark(!dark)} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+          className="float-right grid size-11 place-items-center rounded-full bg-card text-xl shadow-soft transition-transform duration-500 active:scale-90"
+          style={{ transform: `rotate(${dark ? 360 : 0}deg)` }}>{dark ? "☀️" : "🌙"}</button>
         <h1 className="font-display mt-1 text-4xl font-bold tracking-tight sm:text-5xl">
           Study <span className="text-gradient">Week</span>
         </h1>
