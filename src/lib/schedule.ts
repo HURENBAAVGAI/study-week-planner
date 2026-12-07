@@ -22,7 +22,7 @@ export const LESSONS: Lesson[] = [
 
 const at = (base: Date, dayOffset: number, hm: string) => {
   const [h, m] = hm.split(":").map(Number);
-  const d = new Date(base); d.setDate(d.getDate() + dayOffset); d.setHours(h, m, 0, 0); return d;
+  const d = new Date(base); d.setDate(d.getDate() + dayOffset); d.setHours(h ?? 0, m ?? 0, 0, 0); return d;
 };
 
 /** Current class (if any) and the next class after `now`. */
@@ -30,7 +30,7 @@ export function classStatus(now: Date) {
   const today = (now.getDay() + 6) % 7;
   const monday = new Date(now); monday.setDate(now.getDate() - today);
   const all = [-1, 0, 1].flatMap((w) => LESSONS.map((l) => {
-    const [s, e] = PERIODS[l.period - 1];
+    const [s, e] = PERIODS[l.period - 1]!;
     return { ...l, start: at(monday, w * 7 + l.day, s), end: at(monday, w * 7 + l.day, e) };
   })).sort((a, b) => a.start.getTime() - b.start.getTime());
   const current = all.find((c) => c.start <= now && now < c.end) ?? null;

@@ -16,16 +16,16 @@ export function ClassTimer() {
           </p>
           <p className="font-display mt-1 text-xl font-bold">{current.code} <span className="text-sm font-medium text-muted-foreground">· {current.type} · {current.room}</span></p>
           <p className="font-display mt-2 text-4xl font-bold tabular-nums text-gradient">{formatLeft(current.end.getTime() - now.getTime())}</p>
-          <p className="text-xs text-muted-foreground">left until {PERIODS[current.period - 1][1]}</p>
+          <p className="text-xs text-muted-foreground">left until {PERIODS[current.period - 1]![1]}</p>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-gradient-hero transition-all duration-1000" style={{ width: `${pct}%` }} /></div>
-          {next && <p className="mt-3 text-xs text-muted-foreground">Next: {next.code} at {PERIODS[next.period - 1][0]}</p>}
+          {next && <p className="mt-3 text-xs text-muted-foreground">Next: {next.code} at {PERIODS[next.period - 1]![0]}</p>}
         </>
       ) : next ? (
         <>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Next class in</p>
           <p className="font-display mt-1 text-4xl font-bold tabular-nums text-gradient">{formatLeft(next.start.getTime() - now.getTime())}</p>
           <p className="font-display mt-2 text-lg font-bold">{next.code} <span className="text-sm font-medium text-muted-foreground">· {next.type} · {next.room}</span></p>
-          <p className="text-xs text-muted-foreground">{next.start.toLocaleDateString(undefined, { weekday: "long" })} {PERIODS[next.period - 1][0]}–{PERIODS[next.period - 1][1]} · period {next.period}</p>
+          <p className="text-xs text-muted-foreground">{next.start.toLocaleDateString(undefined, { weekday: "long" })} {PERIODS[next.period - 1]![0]}–{PERIODS[next.period - 1]![1]} · period {next.period}</p>
         </>
       ) : <p className="text-sm text-muted-foreground">No classes</p>}
     </div>
@@ -40,7 +40,7 @@ export function DayClasses({ day }: { day: number }) {
       {list.map((l, i) => (
         <div key={i} style={{ animationDelay: `${i * 60}ms` }} className="shrink-0 rounded-2xl border-l-4 border-primary bg-card px-4 py-2.5 shadow-soft animate-in fade-in slide-in-from-right-2 fill-mode-both">
           <p className="text-sm font-bold">{l.code} <span className="font-normal text-muted-foreground">{l.type}</span></p>
-          <p className="font-mono text-xs text-muted-foreground">{PERIODS[l.period - 1].join("–")} · {l.room}</p>
+          <p className="font-mono text-xs text-muted-foreground">{PERIODS[l.period - 1]!.join("–")} · {l.room}</p>
         </div>
       ))}
     </div>
