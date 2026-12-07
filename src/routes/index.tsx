@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ClassTimer, DayClasses } from "@/components/ClassTimer";
 import { useEffect, useMemo, useState } from "react";
 
 export const Route = createFileRoute("/")({
@@ -84,6 +85,7 @@ function Index() {
         <h1 className="font-display mt-1 text-4xl font-bold tracking-tight sm:text-5xl">
           Study <span className="text-gradient">Week</span>
         </h1>
+        <div className="mt-4"><ClassTimer /></div>
         <div className="mt-4 rounded-2xl bg-card p-4 shadow-soft">
           <div className="flex items-center justify-between gap-2">
             <button aria-label="Previous week" disabled={week <= 1} onClick={() => setWeek(week - 1)} className="size-9 rounded-full bg-background font-bold transition active:scale-90 disabled:opacity-30">‹</button>
@@ -122,6 +124,7 @@ function Index() {
             ))}
           </div>
 
+          <DayClasses key={`c-${day}`} day={day} />
           <div key={`${week}-${day}`} className="mt-3 space-y-2">
             {HOURS.map((h, idx) => {
               const k = `${week}-${day}-${h}`;
